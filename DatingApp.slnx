@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="DatingApp/Api.csproj" />
+  <Folder Name="/API/">
+    <Project Path="API/Api.csproj" />
+  </Folder>
 </Solution>
