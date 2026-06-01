@@ -45,7 +45,7 @@ namespace Api.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<MvUser>> Login(MvLogin login)
+        public async Task<ActionResult<MvUser>> Login(LoginDto login)
         {
             var user = await _context.Users
                 .SingleOrDefaultAsync(x => x.Email.ToLower() == login.Email.ToLower());

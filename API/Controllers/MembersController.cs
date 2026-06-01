@@ -1,12 +1,13 @@
 ﻿using DatingApp.Data;
 using DatingApp.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 
 namespace Api.Controllers
 {
- 
+    
     public class MembersController(AppDbContext _context) : BaseApiController
     {
         [HttpGet]
@@ -16,7 +17,7 @@ namespace Api.Controllers
             return Ok(members);
         }
 
-
+        [Authorize]
         [HttpGet("{id}")]
         public async Task<ActionResult<AppUser>> GetMember(string id)
         {

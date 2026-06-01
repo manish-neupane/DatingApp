@@ -2,11 +2,12 @@
 
 namespace Api.DTOs
 {
-    public class MvRegister
+    public class RegisterDto
     {
         [Required]
         public string DisplayName { get; set; } = "";
 
+        [Required]
         [Required]
         [EmailAddress]
         public string Email { get; set; } = "";
