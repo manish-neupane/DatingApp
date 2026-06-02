@@ -1,4 +1,5 @@
 ﻿using Api.DTOs;
+using Api.Extensions;
 using Api.Interfaces;
 using DatingApp.Data;
 using DatingApp.Entities;
@@ -15,19 +16,19 @@ namespace Api.Controllers
     ) : BaseApiController
     {
         [HttpPost("register")]
-        public async Task<ActionResult<MvUser>> Register(MvRegister register)
+        public async Task<ActionResult<UserDto>> Register(RegisterDto registerDto)
         {
-            if (await EmailExists(register.Email))
+            if (await EmailExists(registerDto.Email))
                 return BadRequest("duplicate email");
 
             using var hmac = new HMACSHA512();
 
             var user = new AppUser
             {
-                DisplayName = register.DisplayName,
-                Email = register.Email,
+                DisplayName = registerDto.DisplayName,
+                Email = registerDto.Email,
                 PasswordHash = hmac.ComputeHash(
-                    Encoding.UTF8.GetBytes(register.Password)
+                    Encoding.UTF8.GetBytes(registerDto.Password)
                 ),
                 PasswordSalt = hmac.Key
             };
@@ -35,17 +36,11 @@ namespace Api.Controllers
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            return new MvUser
-            {
-                Id = user.Id,
-                DisplayName = user.DisplayName,
-                Email = user.Email,
-                Token = _tokenService.CreateToken(user)
-            };
+            return user.ToDto(_tokenService);
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<MvUser>> Login(LoginDto login)
+        public async Task<ActionResult<UserDto>> Login(LoginDto login)
         {
             var user = await _context.Users
                 .SingleOrDefaultAsync(x => x.Email.ToLower() == login.Email.ToLower());
@@ -65,13 +60,7 @@ namespace Api.Controllers
                     return Unauthorized("Invalid password");
             }
 
-            return new MvUser
-            {
-                Id = user.Id,
-                DisplayName = user.DisplayName,
-                Email = user.Email,
-                Token = _tokenService.CreateToken(user)
-            };
+            return user.ToDto(_tokenService);
         }
 
         private async Task<bool> EmailExists(string email)
