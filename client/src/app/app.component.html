@@ -1,2 +1,7 @@
 <app-nav />
-<app-home/>
+<div 
+[class.mt-24]="!isHome"
+[class.container]="!isHome"
+[class.mx-auto]="!isHome">
+  <router-outlet></router-outlet>
+</div>

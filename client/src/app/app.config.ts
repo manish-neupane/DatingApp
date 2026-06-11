@@ -1,18 +1,45 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import {
+  APP_INITIALIZER,
+  ApplicationConfig,
+  provideZoneChangeDetection,
+} from '@angular/core';
+import { provideRouter, withViewTransitions } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { lastValueFrom } from 'rxjs';
 
 import { routes } from './app.routes';
-import { provideHttpClient } from '@angular/common/http';
-import { provideLocationMocks } from '@angular/common/testing';
+import { InitService } from '../core/services/init-service.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
+    provideRouter(routes, withViewTransitions()),
     provideHttpClient(),
-   
-   
-  ]
+
+    {
+      provide: APP_INITIALIZER,
+      multi: true,
+      deps: [InitService],
+      useFactory: (initService: InitService) => {
+        return async () => {
+          const start = Date.now();
+
+          try {
+            await lastValueFrom(initService.init());
+
+            // Keep splash visible for at least 2 seconds
+            const elapsed = Date.now() - start;
+            const remaining = Math.max(0, 2000 - elapsed);
+
+            await new Promise(resolve =>
+              setTimeout(resolve, remaining)
+            );
+          } finally {
+            const splash = document.getElementById('initial-splash');
+            splash?.remove();
+          }
+        };
+      },
+    },
+  ],
 };
-
-

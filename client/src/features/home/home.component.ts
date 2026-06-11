@@ -1,18 +1,23 @@
-import { Component, signal } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
+import { RegisterComponent } from "../account/register/register.component";
+import { User } from '../../types/user';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [],
+  imports: [RegisterComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
 export class HomeComponent {
+
+ 
+
   protected registerMode = signal(false);
 
 
-  showRegisterMode() {
-    this.registerMode.set(true);
+  showRegister(value: boolean) {
+    this.registerMode.set(value);
   }
 
 }

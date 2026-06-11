@@ -1,9 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { Component, inject } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
 import { NavComponent } from "../layout/nav/nav.component";
-import { AccountService } from '../core/services/account.service';
 import { HomeComponent } from "../features/home/home.component";
 
 @Component({
@@ -13,36 +10,12 @@ import { HomeComponent } from "../features/home/home.component";
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent implements OnInit {
-  private accountService = inject(AccountService);
-  private http = inject(HttpClient);
-  protected title = 'Dating App';
-  protected members = signal<any>([]);
-
-  async ngOnInit() {
-    this.members.set(await this.getMembers());
-    this.setCurrentUser();
-
+export class AppComponent {
+  private router = inject(Router);
+  
+  get isHome(): boolean {
+    return this.router.url === '/';
   }
-
-  setCurrentUser() {
-    const userString = localStorage.getItem('user');
-    if (!userString) return; {
-    const user = JSON.parse(userString);
-    this.accountService.currentUser.set(user);
-    }
-  }
-
-
-  async getMembers() {
-    try { return await firstValueFrom(this.http.get('https://localhost:5001/api/Members')); }
-    catch (error) {
-      console.log(error);
-      throw error;
-    }
-
-  }
-   
   
   }
 
