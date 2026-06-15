@@ -5,6 +5,9 @@ import { ListsComponent } from '../features/lists/lists.component';
 import { MessagesComponent } from '../features/messages/messages.component';
 import { MemberDetailedComponent } from '../features/members/member-detailed/member-detailed.component';
 import { authGuard } from '../core/guards/auth.guard';
+import { TestErrorsComponent } from '../features/test-errors/test-errors.component';
+import { NotFoundComponent } from '../shared/errors/not-found/not-found.component';
+import { ServerErrorComponent } from '../shared/errors/server-error/server-error.component';
 
 export const routes: Routes = [
 
@@ -20,6 +23,8 @@ export const routes: Routes = [
             {path: 'messages', component: MessagesComponent}
         ]
     },
-    {path: '**', component: HomeComponent, pathMatch: 'full'},
+    {path: 'errors', component: TestErrorsComponent},
+    {path: 'server-error', component: ServerErrorComponent},
+    {path: '**', component: NotFoundComponent, pathMatch: 'full'},
     
 ]; 
